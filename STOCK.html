@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台股快速查</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-sm p-6 bg-gray-800 rounded-2xl shadow-xl">
+        <h1 class="text-2xl font-bold mb-4 text-center">台股即時現價</h1>
+        
+        <div class="flex gap-2 mb-6">
+            <input type="text" id="stockId" placeholder="輸入代碼 (如 2330)" 
+                   class="flex-1 px-4 py-2 rounded-lg bg-gray-700 border-none focus:ring-2 focus:ring-blue-500">
+            <button onclick="checkPrice()" class="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700">查詢</button>
+        </div>
+
+        <div id="result" class="hidden text-center p-4 border border-gray-700 rounded-xl">
+            <div id="name" class="text-gray-400 text-sm">股票名稱</div>
+            <div id="price" class="text-4xl font-mono my-2 text-green-400">0.00</div>
+            <div id="date" class="text-gray-500 text-xs">最後更新時間</div>
+        </div>
+        
+        <div id="loading" class="hidden text-center text-gray-500">讀取中...</div>
+    </div>
+
+    <script>
+        async function checkPrice() {
+            const id = document.getElementById('stockId').value;
+            if (!id) return alert('請輸入代碼');
+
+            // 顯示讀取狀態
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+
+            try {
+                // 使用 FinMind API (此處為範例，正式建議加上 Token)
+                const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${id}&start_date=2026-02-15`;
+                const res = await fetch(url);
+                const json = await res.json();
+
+                if (json.data && json.data.length > 0) {
+                    const lastData = json.data[json.data.length - 1];
+                    
+                    document.getElementById('price').innerText = lastData.close;
+                    document.getElementById('name').innerText = `股票代碼: ${id}`;
+                    document.getElementById('date').innerText = `收盤日期: ${lastData.date}`;
+                    
+                    // 根據漲跌改變顏色（範例簡單邏輯）
+                    document.getElementById('price').className = "text-4xl font-mono my-2 text-red-500";
+                    
+                    document.getElementById('result').classList.remove('hidden');
+                } else {
+                    alert('查無資料，請確認代碼是否正確');
+                }
+            } catch (e) {
+                alert('查詢出錯，請檢查網路');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
