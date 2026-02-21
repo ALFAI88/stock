@@ -37,7 +37,7 @@
 
             try {
                 // 使用 FinMind API (此處為範例，正式建議加上 Token)
-                const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${id}&start_date=2026-02-15`;
+                const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2330&start_date=2026-02-15`;
                 const res = await fetch(url);
                 const json = await res.json();
 
@@ -63,4 +63,5 @@
         }
     </script>
 </body>
+
 </html>
